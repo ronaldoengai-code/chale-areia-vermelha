@@ -1,0 +1,22 @@
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:80} {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Página, estilo e script são conferidos a cada visita; fotos e vídeos ficam um dia no aparelho
+	@pagina not path /assets/*
+	header @pagina Cache-Control "no-cache"
+	header /assets/* Cache-Control "public, max-age=86400"
+
+	file_server
+}
