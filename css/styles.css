@@ -171,7 +171,7 @@ h1 { font-size: var(--t-capa); line-height: 1.02; letter-spacing: -0.02em; max-w
 
 /* O essencial */
 .essencial { max-width: calc(var(--caixa) + 2 * var(--calha)); margin-inline: auto; padding: var(--space-xl) var(--calha) 0; }
-.essencial ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-xl); }
+.essencial ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: var(--space-lg); }
 .junto { white-space: nowrap; }
 .essencial li { padding-top: var(--space-md); border-top: 1px solid var(--carvao); font: 600 clamp(1.1875rem, 1.6vw, 1.4375rem)/1.2 var(--f-titulo); text-wrap: balance; }
 .essencial a { display: block; min-height: 44px; margin-block: calc(-1 * var(--space-md)) 0; padding-top: var(--space-md); color: var(--areia); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
@@ -399,6 +399,9 @@ html:not(.js) .pausa { display: none; }
 @media (max-width: 64rem) {
   .varal__extra:last-child { display: none; }
   .mosaico--casa { aspect-ratio: 16 / 10; }
+  .essencial ul { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: var(--space-lg); }
+  .essencial li { grid-column: span 2; }
+  .essencial li:nth-child(n + 4) { grid-column: span 3; }
   .quarto__caixa, .chegar__caixa, .duvidas { column-gap: var(--space-xl); }
   .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .campo--pessoas { grid-area: auto; }
@@ -430,6 +433,8 @@ html:not(.js) .pausa { display: none; }
 
   .essencial { padding-top: var(--space-lg); }
   .essencial ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--space-md); }
+  .essencial li, .essencial li:nth-child(n + 4) { grid-column: auto; }
+  .essencial li:last-child { grid-column: 1 / -1; }
   .casa h2 { margin-bottom: var(--space-lg); }
 
   .mosaico--casa { grid-template-rows: 62vw 46vw 46vw; aspect-ratio: auto; }
