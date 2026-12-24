@@ -254,7 +254,6 @@ html:not(.js) .pausa { display: none; }
 /* Avaliações: a nota é uma placa grande, pendurada na borda da seção, que balança com a rolagem */
 .avaliacoes { background: var(--cal-2); overflow: clip; }
 .avaliacoes__caixa { display: grid; grid-template: auto 1fr / minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-2xl); max-width: calc(var(--caixa) + 2 * var(--calha)); margin-inline: auto; padding: 0 var(--calha) var(--space-2xl); }
-.avaliacoes__caixa:last-child { padding-bottom: var(--space-4xl); }
 .avaliacoes h2 { padding-top: var(--space-4xl); }
 .avaliacoes__texto { margin-top: var(--space-xl); }
 .avaliacoes__resumo { margin-block: var(--space-lg); max-width: 34ch; font-size: var(--t-lg); line-height: 1.45; }
@@ -270,6 +269,7 @@ html:not(.js) .pausa { display: none; }
 .relato > p { margin-top: auto; }
 .relato--destaque { padding: var(--space-xl); }
 .relato--destaque blockquote { max-width: none; font: 600 clamp(1.625rem, 2.9vw, 2.625rem)/1.18 var(--f-titulo); letter-spacing: -0.015em; color: var(--areia); text-wrap: balance; }
+.relato--exemplo { border: 1px dashed var(--cinza); }
 .relato__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
 .relato__topo .placa { --cor: var(--p-ocre); font-size: 1rem; }
 @media (prefers-reduced-motion: no-preference) {
