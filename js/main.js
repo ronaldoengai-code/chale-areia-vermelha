@@ -1,6 +1,13 @@
 (() => {
   'use strict';
 
+  /* As animações só ligam se este arquivo carregar e rodar inteiro; sem ele, tudo fica visível e parado. */
+  const raiz = document.documentElement;
+  raiz.classList.add('js');
+  try { inicia(); } catch (e) { raiz.classList.remove('js'); throw e; }
+
+  function inicia() {
+
   const WHATS = '5598988186263';
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fixado = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 34rem)');
@@ -99,8 +106,8 @@
 
   /* ---------- Rolagem ---------- */
   const dunas = $$('[data-duna]').map((n) => ({ n, f: +n.dataset.duna, p: +n.dataset.periodo }));
-  const abertura = $('.abertura'), recado = $('.recado'), cenas = $$('.cena'), estrada = $('.estrada'), pintura = $('[data-estrada]');
-  const fixa = $('.pendura--fixa'), reservar = $('#reservar');
+  const abertura = $('.abertura'), recado = $('.recado'), cenas = $$('.cena');
+  const atalhos = $$('[data-atalho]'), reservar = $('#reservar');
   let y0 = scrollY, pendente = false, cenaAtual = -1;
 
   function rola() {
@@ -109,7 +116,7 @@
 
     const passou = y > abertura.offsetHeight * 0.75;
     const naReserva = reservar.getBoundingClientRect().top < vh * 0.55;
-    fixa.classList.toggle('is-visivel', passou && !naReserva);
+    atalhos.forEach((a) => a.classList.toggle('is-visivel', passou && !naReserva));
 
     if (parado) return;
 
@@ -127,13 +134,6 @@
       }
     }
 
-    const e = estrada.getBoundingClientRect();
-    if (e.top < vh && e.bottom > 0) {
-      const p = limita((vh - e.top) / (vh + e.height), 0, 1);
-      const folga = Math.max(0, pintura.offsetHeight - pintura.parentElement.clientHeight);
-      pintura.style.transform = `translateY(${(p * folga).toFixed(1)}px)`;
-    }
-
     if (dy) {
       const sopro = limita(dy, -50, 50);
       placas.forEach((q, i) => { q.vel += sopro * (0.14 + (i % 3) * 0.03); });
@@ -145,13 +145,15 @@
   addEventListener('resize', rola);
   fixado.addEventListener('change', () => sincronizaVideos());
 
-  /* ---------- Fotos que se abrem ---------- */
-  const abre = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); abre.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
-  $$('[data-revela]').forEach((el) => abre.observe(el));
+  /* ---------- Mosaicos: as peças chegam de fora e se encaixam ---------- */
+  const encaixa = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); encaixa.unobserve(e.target); } }), { rootMargin: '0px 0px -18% 0px' });
+  $$('[data-encaixe]').forEach((el) => encaixa.observe(el));
 
-  /* ---------- Vídeos: só toca o que está na tela, sempre com botão de pausa ---------- */
+  /* ---------- Vídeos: a capa carrega perto da tela; só toca o que está visível, sempre com botão de pausa ---------- */
+  const capas = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.poster = e.target.dataset.poster; capas.unobserve(e.target); } }), { rootMargin: '500px 0px' });
+  $$('video[data-poster]').forEach((v) => { v.controls = false; capas.observe(v); });
   const grupos = $$('[data-pausa]').map((btn) => {
-    const caixa = btn.closest('.recado, .festa__video');
+    const caixa = btn.closest('.recado, .peca');
     const g = { caixa, btn, videos: $$('video', caixa), vista: false, pausado: parado, rotulo: btn.textContent.replace('Pausar ', '') };
     btn.addEventListener('click', () => { g.pausado = !g.pausado; sincronizaVideos(); });
     new IntersectionObserver(([e]) => { g.vista = e.isIntersecting; sincronizaVideos(); }).observe(caixa);
@@ -169,40 +171,76 @@
   }
 
   /* ---------- Pedido pelo WhatsApp ---------- */
-  const form = $('.pedido'), aviso = $('#aviso'), previa = $('[data-mensagem]'), enviar = $('[data-enviar]');
+  const form = $('.pedido'), aviso = $('#aviso'), previa = $('[data-mensagem]'), enviar = $('[data-enviar]'), anuncio = $('[data-anuncio]');
   const { chegada, saida, pessoas } = form.elements;
-  const hoje = new Date(); hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
-  chegada.min = saida.min = hoje.toISOString().slice(0, 10);
-  const br = (iso) => iso.split('-').reverse().join('/');
+  const campoSaida = $('[data-campo-saida]'), dicaPessoas = $('#pessoas-dica'), menos = $('[data-passo="-1"]');
+  const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const hoje = iso(new Date());
+  const seguinte = (dia) => { const d = new Date(dia + 'T12:00'); d.setDate(d.getDate() + 1); return iso(d); };
+  const br = (dia) => dia.split('-').reverse().join('/');
   const link = (texto) => `https://wa.me/${WHATS}?text=${encodeURIComponent(texto)}`;
+  const quantas = () => limita(parseInt(pessoas.value, 10) || 1, 1, 99);
+  const CHAVE = 'chale-pedido';
+  let relogio = 0;
 
-  function atualiza() {
-    const n = limita(parseInt(pessoas.value, 10) || 1, 1, 99);
-    saida.min = chegada.value || chegada.min;
-    let erro = '';
-    if (chegada.value && chegada.value < chegada.min) erro = 'A chegada precisa ser de hoje em diante.';
-    else if (chegada.value && saida.value && saida.value < chegada.value) erro = 'A saída está antes da chegada. Confira as datas.';
-    aviso.textContent = erro;
-    chegada.setAttribute('aria-invalid', String(erro.startsWith('A chegada')));
-    saida.setAttribute('aria-invalid', String(erro.startsWith('A saída')));
-    const linhas = ['Olá! Vi o site do Chalé Areia Vermelha e quero reservar.', '', `Tipo: ${form.elements.tipo.value}`, `Chegada: ${chegada.value ? br(chegada.value) : 'a combinar'}`];
-    if (saida.value) linhas.push(`Saída: ${br(saida.value)}`);
-    linhas.push(`Pessoas: ${n}`);
+  /* Devolve [campo, aviso] ou null. `enviando` cobra o que só faz falta na hora de mandar. */
+  function confere(tipo, enviando) {
+    const festa = tipo === 'Aniversário', c = chegada.value, s = festa ? '' : saida.value;
+    if (c && c < hoje) return [chegada, `A ${festa ? 'data da festa' : 'chegada'} precisa ser de hoje em diante.`];
+    if (s && s < hoje) return [saida, 'A saída precisa ser de hoje em diante.'];
+    if (c && s && s < c) return [saida, 'A saída está antes da chegada. Confira as datas.'];
+    if (c && s === c && tipo !== 'Diária') return [saida, 'Chegada e saída estão no mesmo dia. Confira a saída.'];
+    if (s && !c && enviando) return [chegada, 'Falta escolher a data de chegada.'];
+    return null;
+  }
+
+  function atualiza(enviando = false) {
+    const tipo = form.elements.tipo.value, festa = tipo === 'Aniversário', n = quantas();
+    $('label[for="chegada"]').textContent = festa ? 'Data da festa' : 'Chegada';
+    $('label[for="pessoas"]').textContent = festa ? 'Convidados' : 'Pessoas';
+    campoSaida.hidden = festa;
+    dicaPessoas.hidden = festa;
+    chegada.min = hoje;
+    saida.min = !chegada.value || chegada.value < hoje ? hoje : tipo === 'Diária' ? chegada.value : seguinte(chegada.value);
+
+    const erro = confere(tipo, enviando);
+    if (aviso.textContent !== (erro ? erro[1] : '')) aviso.textContent = erro ? erro[1] : '';
+    for (const campo of [chegada, saida]) campo.setAttribute('aria-invalid', String(!!erro && erro[0] === campo));
+    const data = (campo) => (erro && erro[0] === campo ? 'confira a data' : campo.value ? br(campo.value) : 'a combinar');
+
+    const linhas = ['Olá! Vi o site do Chalé Areia Vermelha e quero reservar.', '', `Tipo: ${tipo || 'quero entender as opções'}`];
+    linhas.push(`${festa ? 'Data da festa' : 'Chegada'}: ${data(chegada)}`);
+    if (!festa && saida.value) linhas.push(`Saída: ${data(saida)}`);
+    linhas.push(`${festa ? 'Convidados' : 'Pessoas'}: ${n}`);
     const texto = linhas.join('\n');
-    previa.textContent = texto;
+    if (previa.textContent !== texto) {
+      previa.textContent = texto;
+      clearTimeout(relogio);
+      if (pronto) relogio = setTimeout(() => { anuncio.textContent = 'Mensagem atualizada. ' + linhas.slice(2).join(', ') + '.'; }, 900);
+    }
     enviar.href = link(texto);
-    $('[data-passo="-1"]').disabled = n <= 1;
+    menos.setAttribute('aria-disabled', String(n <= 1));
+    try { sessionStorage.setItem(CHAVE, JSON.stringify({ tipo, chegada: chegada.value, saida: saida.value, pessoas: n })); } catch (e) { /* navegação privada: segue sem guardar */ }
     return erro;
   }
-  form.addEventListener('input', atualiza);
-  form.addEventListener('submit', (e) => e.preventDefault());
-  pessoas.addEventListener('blur', () => { pessoas.value = limita(parseInt(pessoas.value, 10) || 1, 1, 99); atualiza(); });
-  $$('[data-passo]').forEach((b) => b.addEventListener('click', () => { pessoas.value = limita((parseInt(pessoas.value, 10) || 1) + +b.dataset.passo, 1, 99); atualiza(); }));
-  enviar.addEventListener('click', (e) => { if (atualiza()) { e.preventDefault(); $('[aria-invalid="true"]', form).focus(); } });
+  const tentaEnviar = () => { const erro = atualiza(true); if (erro) erro[0].focus(); return !erro; };
+
+  let pronto = false;
+  try {
+    const g = JSON.parse(sessionStorage.getItem(CHAVE) || 'null');
+    if (g) { if (g.tipo) form.elements.tipo.value = g.tipo; chegada.value = g.chegada || ''; saida.value = g.saida || ''; pessoas.value = limita(+g.pessoas || 2, 1, 99); }
+  } catch (e) { /* nada guardado */ }
+
+  form.addEventListener('input', () => { if (+pessoas.value > 99) pessoas.value = 99; atualiza(); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (tentaEnviar()) enviar.focus(); });
+  pessoas.addEventListener('blur', () => { pessoas.value = quantas(); atualiza(); });
+  $$('[data-passo]').forEach((b) => b.addEventListener('click', () => { pessoas.value = limita(quantas() + +b.dataset.passo, 1, 99); atualiza(); }));
+  enviar.addEventListener('click', (e) => { if (!tentaEnviar()) e.preventDefault(); });
   $$('[data-tipo]').forEach((a) => a.addEventListener('click', () => { form.elements.tipo.value = a.dataset.tipo; atualiza(); }));
-  $$('[data-whats]').forEach((a) => { a.href = link('Olá! Vi o site do Chalé Areia Vermelha e quero saber mais.'); });
 
   atualiza();
+  pronto = true;
   rola();
   acorda();
+  }
 })();
