@@ -44,8 +44,8 @@
 
   /* ---------- Rede: listras finas entre curvas que partem dos mesmos punhos ---------- */
   const redeEl = $('[data-rede]');
-  const rede = redeEl && montaRede(redeEl);
-  function montaRede(el) {
+  const rede = redeEl && montaRede(redeEl, $('.varanda__texto'));
+  function montaRede(el, texto) {
     const svg = $('svg', el), NS = 'http://www.w3.org/2000/svg';
     const cria = (tag, attrs, pai = svg) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); pai.append(n); return n; };
     /* [largura, cor] da borda ao meio; a outra metade é espelhada */
@@ -61,12 +61,45 @@
     cria('stop', { offset: '1', 'stop-opacity': 0.42, style: 'stop-color: var(--carvao)' }, luz);
     const cordas = cria('path', { fill: 'none', 'stroke-width': 1, style: 'stroke: var(--madeira)' });
     const franja = cria('path', { fill: 'none', 'stroke-width': 1.25, 'stroke-linecap': 'round', style: 'stroke: var(--algodao)' });
+    /* Wi-Fi: um nó e três fios que saem de trás da rede e se curvam em sinal. k é o raio de cada um; o nó é o 0 */
+    const sinal = cria('g', { fill: 'none', 'stroke-linecap': 'round' });
+    const fios = [0, 0.4, 0.7, 1].map((k) => ({
+      k, r: parado ? 1 : 0, v: 0, alvo: parado ? 1 : 0, espera: 0, toque: 0,
+      n: k ? ['--areia', '--p-ocre'].map((cor) => cria('path', { style: `stroke: var(${cor})` }, sinal)) : [cria('circle', { style: 'fill: var(--areia)' }, sinal)]
+    }));
+    const emite = (vao, toque) => { fios.forEach((f, i) => { f.espera = 0.001 + i * vao; f.toque = toque; }); acorda(); };
     let soma = 0;
     const faixas = listras.map(([l, cor]) => { const a = soma / total; soma += l; return { a, b: soma / total, n: cria('path', { style: `fill: var(${cor})` }) }; });
     const sombra = cria('path', { fill: 'url(#rede-luz)' });
 
-    const s = { x: 0, y: 0, vx: 0, vy: 0, W: 0, H: 0, vista: false };
-    const mede = () => { s.W = el.clientWidth; s.H = el.clientHeight; svg.setAttribute('viewBox', `0 0 ${s.W} ${s.H}`); desenha(); };
+    const s = { x: 0, y: 0, vx: 0, vy: 0, W: 0, H: 0, R: 0, vista: false };
+    const mede = () => {
+      s.W = el.clientWidth; s.H = el.clientHeight;
+      const livre = s.H * 0.54 - Math.max(0, texto.getBoundingClientRect().bottom - el.getBoundingClientRect().top);
+      s.R = limita((livre - 28) / 1.3, 36, 136);
+      fios.forEach(({ k, n }) => { if (k) { n[0].setAttribute('stroke-width', s.R * 0.13); n[1].setAttribute('stroke-width', s.R * 0.022); } else n[0].setAttribute('r', s.R * 0.1); });
+      svg.setAttribute('viewBox', `0 0 ${s.W} ${s.H}`); desenha();
+    };
+    function desenhaSinal() {
+      const { W, H, R } = s, X = W / 2 + s.x * 0.35, borda = H * 0.54 + s.y * 0.25, inclina = limita(s.x * 0.06 - s.vx * 0.025, -R * 0.2, R * 0.2);
+      /* arco de 90 graus em uma curva só; em r = 0 o fio está deitado na borda, escondido pelo pano */
+      const ARCO = [[-0.7071, -0.7071], [-0.3166, -1.0976], [0.3166, -1.0976], [0.7071, -0.7071]];
+      for (const { k, r, n } of fios) {
+        const ponto = ([a, b]) => { const de = borda + R * 0.14, ate = borda - R * 0.2 + b * k * R; return `${(X + (a * R + inclina * r) * k).toFixed(1)} ${(de + (ate - de) * r).toFixed(1)}`; };
+        if (k) { const [p, q, t, u] = ARCO.map(ponto); n.forEach((c) => c.setAttribute('d', `M${p}C${q} ${t} ${u}`)); }
+        else { const [cx, cy] = ponto([0, 0]).split(' '); n[0].setAttribute('cx', cx); n[0].setAttribute('cy', cy); }
+      }
+    }
+    function moveSinal(dt) {
+      let vivo = false;
+      for (const f of fios) {
+        if (f.espera > 0 && (f.espera -= dt) <= 0) { f.alvo = 1; f.v += f.toque; }
+        f.v += (90 * (f.alvo - f.r) - 11.5 * f.v) * dt; f.r += f.v * dt;
+        if (Math.abs(f.alvo - f.r) < 0.002 && Math.abs(f.v) < 0.02) { f.r = f.alvo; f.v = 0; }
+        vivo = vivo || f.espera > 0 || f.v !== 0;
+      }
+      return vivo;
+    }
     function desenha() {
       const { W, H, x, y } = s;
       const ax = W * 0.05, bx = W * 0.95, py = H * 0.1, m = W / 2;
@@ -86,9 +119,11 @@
         d += `M${X.toFixed(1)} ${(Y - 2).toFixed(1)}l${inc.toFixed(1)} ${(comp * (0.45 + 2.2 * t * u)).toFixed(1)}`;
       }
       franja.setAttribute('d', d);
+      desenhaSinal();
     }
     molas.push((dt) => {
-      if (!s.vista || (!s.x && !s.y && !s.vx && !s.vy)) return false;
+      if (!s.vista) return false;
+      if (!moveSinal(dt) && !s.x && !s.y && !s.vx && !s.vy) return false;
       s.vx += (-7 * s.x - 0.75 * s.vx) * dt; s.vy += (-26 * s.y - 2.6 * s.vy) * dt;
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (Math.abs(s.x) + Math.abs(s.y) < 0.4 && Math.abs(s.vx) + Math.abs(s.vy) < 2) s.x = s.y = s.vx = s.vy = 0;
@@ -98,8 +133,12 @@
     const empurra = (dx, dy) => { const teto = s.W * 0.32; s.vx = limita(s.vx + dx, -teto, teto); s.vy = limita(s.vy + dy, -s.H, s.H); acorda(); };
     el.addEventListener('pointermove', (e) => empurra(limita(e.movementX, -60, 60) * 1.6, limita(e.movementY, -40, 40) * 0.8));
     el.addEventListener('pointerdown', (e) => empurra((e.offsetX < s.W / 2 ? 1 : -1) * s.W * 0.26, s.H * 0.14));
+    el.addEventListener('pointerdown', () => { if (fios[0].alvo) emite(0.09, 2.2); });
     new IntersectionObserver(([e]) => { const entrou = e.isIntersecting && !s.vista; s.vista = e.isIntersecting; if (entrou) empurra(s.W * 0.2, 0); }, { threshold: 0.2 }).observe(el);
-    new ResizeObserver(mede).observe(el);
+    const sobe = new IntersectionObserver(([e]) => { if (e.isIntersecting) { sobe.disconnect(); if (!parado) emite(0.17, 0); } }, { threshold: 0.5 });
+    sobe.observe(el);
+    const medidor = new ResizeObserver(mede);
+    medidor.observe(el); medidor.observe(texto);
     mede();
     return { empurra, s };
   }

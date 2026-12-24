@@ -224,9 +224,11 @@ html:not(.js) .pausa { display: none; }
 
 /* Redes */
 .varanda { position: relative; }
-.varanda h2 { max-width: calc(var(--caixa) + 2 * var(--calha)); margin-inline: auto; padding: var(--space-3xl) var(--calha) 0; text-align: center; }
-.js .varanda h2 { position: absolute; z-index: 1; inset: 0 0 auto; pointer-events: none; }
-.rede { position: relative; height: clamp(20rem, 46vw, 43rem); overflow: clip; touch-action: pan-y; }
+.varanda__texto { max-width: calc(var(--caixa) + 2 * var(--calha)); margin-inline: auto; padding: var(--space-2xl) var(--calha) 0; text-align: center; }
+.varanda p { margin-top: var(--space-md); font-size: var(--t-lg); line-height: 1.35; text-wrap: balance; }
+.js .varanda__texto { position: absolute; z-index: 1; inset: 0 0 auto; pointer-events: none; }
+html:not(.js) .varanda { padding-bottom: var(--space-2xl); }
+.rede { position: relative; height: clamp(20rem, 50vw, 43rem); overflow: clip; touch-action: pan-y; }
 .rede__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Quarto */
@@ -402,6 +404,7 @@ html:not(.js) .pausa { display: none; }
   .essencial ul { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: var(--space-lg); }
   .essencial li { grid-column: span 2; }
   .essencial li:nth-child(n + 4) { grid-column: span 3; }
+  .js .varanda__texto { position: static; padding-top: var(--space-3xl); }
   .quarto__caixa, .chegar__caixa, .duvidas { column-gap: var(--space-xl); }
   .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .campo--pessoas { grid-area: auto; }
@@ -447,7 +450,6 @@ html:not(.js) .pausa { display: none; }
   .mosaico--quarto { grid-area: auto; grid-template-rows: 66vw 42vw; aspect-ratio: auto; }
   .quarto ul { margin-top: 0; }
 
-  .js .varanda h2 { position: static; padding-top: var(--space-3xl); }
   .rede { height: clamp(16rem, 62vw, 26rem); }
 
   .cena { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
@@ -538,6 +540,7 @@ html:not(.js) .pausa { display: none; }
 
 @media (max-width: 23rem) {
   .essencial li { font-size: 1.0625rem; }
+  .varanda p { font-size: 1.1875rem; }
   .quadro__nota { font-size: 4.25rem; }
   .quadro .estrelas { width: 6.5rem; height: 1.3rem; mask-size: 1.3rem 1.3rem; }
 }
