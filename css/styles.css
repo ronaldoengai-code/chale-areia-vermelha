@@ -1,4 +1,4 @@
-/* Hallmark · v2.0.0 · theme: custom · brand: Chalé Areia Vermelha (from the owner's logo, flyer, photos and video) · job: book · idea: "as placas do chalé, com peso de madeira: cor onde há história, neutro onde há função" · vibe: "sóbrio, caloroso, terra, sossego" · posture: brand red with earth tones · paper: light cool limewash · display: Brygada 1918 600 · body: Hanken Grotesk · nav: plates hung from the top edge, a two-action bar on phones · footer: logo and contact on the red field · hero: red field with a three-piece photo mosaic bleeding right · imagery: the owner's own photos and clips · signature: hanging plates, a woven hammock that sways and photo mosaics whose pieces slide into place */
+/* Hallmark · v2.0.0 · theme: custom · brand: Chalé Areia Vermelha (from the owner's logo, flyer, photos and video) · job: book · idea: "as placas do chalé, com peso de madeira: cor onde há história, neutro onde há função" · vibe: "sóbrio, caloroso, terra, sossego" · posture: brand red with earth tones · paper: light cool limewash · display: Aleo 600 · body: Hanken Grotesk · nav: plates hung from the top edge, a two-action bar on phones · footer: logo and contact on the red field · hero: red field with a three-piece photo mosaic bleeding right · imagery: the owner's own photos and clips · signature: hanging plates, a woven hammock that sways and photo mosaics whose pieces slide into place */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: V, colour is held back on purpose after the owner found the first version childish; the photos carry it */
 /* Hallmark · waive 80 · the hammock is woven stripe geometry under the owner's own fact · the swaying hammock is the subject of this chalé and the visitor can push it */
 /* Hallmark · waive 12 · linear() settle on the plates only, 5 percent past rest · a hanging wooden plate passes its rest point once before it stops */
@@ -36,7 +36,7 @@
   --foco: oklch(0.45 0.16 255);
   --foco-claro: oklch(0.96 0.05 90);
 
-  --f-titulo: "Brygada 1918", "Iowan Old Style", Georgia, serif;
+  --f-titulo: "Aleo", Rockwell, Georgia, serif;
   --f-texto: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
 
   --t-sm: 0.9375rem;
@@ -85,7 +85,7 @@ fieldset { border: 0; min-width: 0; }
 img, video, svg { display: block; max-width: 100%; }
 img, video { height: auto; }
 a { color: inherit; }
-h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.06; letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
 h2 { font-size: var(--t-secao); }
 ::selection { background: var(--sol); color: var(--carvao); }
 :focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
@@ -112,7 +112,7 @@ html:not(.js) :is(.rede, .pedido, .recibo__nota) { display: none; }
 
 /* Placas */
 .placa {
-  display: inline-block; padding: 0.42em 0.62em 0.5em; background: var(--veio) 30% 40% / max(30rem, 100%) max(7.5rem, 100%) var(--cor, var(--cal)); color: var(--tinta, var(--carvao));
+  display: inline-block; padding: 0.5em 0.62em 0.42em; background: var(--veio) 30% 40% / max(30rem, 100%) max(7.5rem, 100%) var(--cor, var(--cal)); color: var(--tinta, var(--carvao));
   font: 600 1em/1.1 var(--f-titulo); letter-spacing: -0.005em; white-space: nowrap; border-radius: var(--raio-placa);
 }
 .placa--telha { --cor: var(--p-telha); --tinta: var(--cal); }
@@ -171,6 +171,7 @@ h1 { font-size: var(--t-capa); line-height: 1.02; letter-spacing: -0.02em; max-w
 /* O essencial */
 .essencial { max-width: calc(var(--caixa) + 2 * var(--calha)); margin-inline: auto; padding: var(--space-xl) var(--calha) 0; }
 .essencial ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-xl); }
+.junto { white-space: nowrap; }
 .essencial li { padding-top: var(--space-md); border-top: 1px solid var(--carvao); font: 600 clamp(1.1875rem, 1.6vw, 1.4375rem)/1.2 var(--f-titulo); text-wrap: balance; }
 .essencial a { display: block; min-height: 44px; margin-block: calc(-1 * var(--space-md)) 0; padding-top: var(--space-md); color: var(--areia); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .essencial a:hover { color: var(--carvao); }
@@ -291,7 +292,7 @@ html:not(.js) .pausa { display: none; }
 .tipos legend { padding: 0; margin-bottom: var(--space-sm); font-weight: 700; }
 .tipo { position: relative; border-radius: var(--raio); }
 .tipo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.tipo label { display: inline-block; padding: 0.42em 0.62em 0.5em; font: 600 1.3125rem/1.1 var(--f-titulo); white-space: nowrap; cursor: pointer; border: 1px solid var(--cinza); border-radius: var(--raio); background: transparent; transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out); }
+.tipo label { display: inline-block; padding: 0.5em 0.62em 0.42em; font: 600 1.3125rem/1.1 var(--f-titulo); white-space: nowrap; cursor: pointer; border: 1px solid var(--cinza); border-radius: var(--raio); background: transparent; transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out); }
 .tipo label:hover { background: var(--cal-2); }
 .tipo input:checked + label { background: var(--areia); border-color: var(--areia); color: var(--cal); }
 .tipo:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 4px; }
@@ -328,7 +329,7 @@ html:not(.js) .pausa { display: none; }
 .rodape a:hover { color: var(--sol); }
 .rodape__fone, .rodape__link { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; min-height: 44px; }
 .rodape__link { align-items: center; }
-.rodape__fone span { width: 100%; font: 700 var(--t-md)/1.4 var(--f-texto); letter-spacing: 0; }
+.rodape__fone span { width: 100%; margin-bottom: var(--space-xs); font: 700 var(--t-md)/1.4 var(--f-texto); letter-spacing: 0; }
 .rodape__fone { font: 600 clamp(2.375rem, 5.2vw, 4.75rem)/1 var(--f-titulo); letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
 
 /* Entrada da capa */
@@ -472,4 +473,8 @@ html:not(.js) .pausa { display: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-property: background-color, border-color, color !important; }
+}
+
+@media (max-width: 23rem) {
+  .essencial li { font-size: 1.0625rem; }
 }
