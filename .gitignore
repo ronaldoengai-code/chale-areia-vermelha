@@ -1,0 +1,7 @@
+# originais pesados, usados só para preparar o site
+material/
+
+# arquivos de apoio das ferramentas
+.claude/
+.hallmark/
+.impeccable/
