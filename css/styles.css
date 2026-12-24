@@ -134,6 +134,7 @@ html:not(.js) :is(.rede, .pedido, .recibo__nota) { display: none; }
 .varal { display: flex; align-items: flex-start; gap: var(--space-sm); }
 
 .pendura--fixa { --corda: 2.25rem; position: fixed; top: 0; right: var(--calha); z-index: 30; visibility: hidden; translate: 0 -120%; transition: translate 500ms var(--ease-out), visibility 0s 500ms; }
+.pendura--fixa .placa { box-shadow: var(--sombra); }
 .pendura--fixa::before, .pendura--fixa::after { background: var(--madeira); }
 .pendura--fixa.is-visivel { visibility: visible; translate: 0 0; transition: translate 500ms var(--ease-out); }
 
@@ -250,6 +251,41 @@ html:not(.js) .pausa { display: none; }
 .festa p { margin-top: var(--space-lg); font-size: var(--t-lg); line-height: 1.45; max-width: 34ch; }
 .festa .btn { margin-top: var(--space-lg); }
 
+/* Avaliações: a nota é uma placa grande, pendurada na borda da seção, que balança com a rolagem */
+.avaliacoes { background: var(--cal-2); overflow: clip; }
+.avaliacoes__caixa { display: grid; grid-template: auto 1fr / minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-2xl); max-width: calc(var(--caixa) + 2 * var(--calha)); margin-inline: auto; padding: 0 var(--calha) var(--space-4xl); }
+.avaliacoes h2 { padding-top: var(--space-4xl); }
+.avaliacoes__texto { margin-top: var(--space-xl); }
+.avaliacoes__resumo { margin-block: var(--space-lg); max-width: 34ch; font-size: var(--t-lg); line-height: 1.45; }
+.btn--escura { border-color: var(--carvao); background: transparent; color: var(--carvao); }
+.btn--escura:hover { background: var(--carvao); color: var(--cal); }
+.relatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); margin: 0; padding: 0; list-style: none; }
+.relato { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-md); padding: var(--space-lg); border-radius: var(--raio-g); background: var(--cal); }
+.relato:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.relato:only-child { padding: var(--space-xl); }
+.relato blockquote { margin: 0; font: 600 var(--t-lg)/1.3 var(--f-titulo); color: var(--areia); text-wrap: balance; quotes: "\201C" "\201D"; }
+.relato:only-child blockquote { font-size: clamp(1.625rem, 2.9vw, 2.625rem); line-height: 1.18; letter-spacing: -0.015em; }
+.relato blockquote::before { content: open-quote; }
+.relato blockquote::after { content: close-quote; }
+.relato p { color: var(--carvao-2); }
+
+.quadro { --corda: var(--space-4xl); grid-area: 1 / 2 / 3 / 3; justify-self: start; align-self: start; width: min(24rem, 100%); font-size: var(--t-md); transform: rotate(calc(var(--ang, 0deg) * 0.5)); }
+.quadro::before, .quadro::after { width: 2px; background: var(--madeira); }
+.quadro__tabua { position: relative; z-index: 1; display: grid; gap: var(--space-lg); padding: var(--space-xl); border-radius: var(--raio-g); background: var(--veio) 30% 40% / max(30rem, 100%) auto var(--p-ocre); box-shadow: var(--sombra); }
+.quadro__nota { font: 600 clamp(5rem, 9vw, 7.5rem)/0.8 var(--f-titulo); letter-spacing: -0.04em; }
+.quadro__lado { font-weight: 700; }
+.estrelas { --estrela: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.800 9.200l7.100-.900z' stroke='%23000' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E"); position: relative; display: block; width: 9.5rem; height: 1.9rem; margin-bottom: var(--space-xs); background: oklch(from var(--carvao) l c h / 0.28); mask: var(--estrela) 0 50% / 1.9rem 1.9rem repeat-x; }
+.estrelas::before { content: ""; position: absolute; inset: 0; background: var(--areia); clip-path: inset(0 2% 0 0); }
+.quadro__barras { display: grid; gap: var(--space-sm); margin: 0; }
+.quadro__barras div { display: grid; grid-template-columns: auto minmax(0, 1fr) 1.5rem; align-items: center; column-gap: var(--space-sm); }
+.quadro__barras div::before { content: ""; grid-area: 1 / 2; height: 0.625rem; border-radius: 0.3125rem; background: linear-gradient(var(--areia), var(--areia)) 0 0 / calc(var(--parte) * 100%) 100% no-repeat, oklch(from var(--carvao) l c h / 0.2); }
+.quadro__barras dt { grid-area: 1 / 1; }
+.quadro__barras dd { grid-area: 1 / 3; margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .estrelas::before { transition: clip-path 1100ms var(--ease-out) 200ms; }
+  .js [data-encaixe]:not(.is-in) .estrelas::before { clip-path: inset(0 100% 0 0); }
+}
+
 /* Como chegar */
 .chegar { background: var(--asfalto); color: var(--cal); overflow: clip; }
 .chegar__caixa { display: grid; grid-template: auto 1fr / minmax(0, 6fr) minmax(0, 6fr); column-gap: var(--space-2xl); max-width: calc(var(--caixa) + 2 * var(--calha)); margin-inline: auto; padding: var(--space-4xl) var(--calha); }
@@ -265,13 +301,9 @@ html:not(.js) .pausa { display: none; }
 
 /* Dúvidas */
 .duvidas { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); max-width: calc(var(--caixa) + 2 * var(--calha)); margin-inline: auto; padding: var(--space-4xl) var(--calha) 0; }
-.relato { margin-top: var(--space-xl); }
-.relato blockquote { margin: 0; max-width: 22ch; font: 600 var(--t-xl)/1.25 var(--f-titulo); color: var(--areia); quotes: "\201C" "\201D"; }
-.relato blockquote::before { content: open-quote; }
-.relato blockquote::after { content: close-quote; }
-.relato figcaption { margin-top: var(--space-xs); color: var(--carvao-2); }
-.relato a { display: inline-block; padding-block: 0.6rem; color: var(--carvao); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.relato a:hover { color: var(--areia); }
+.duvidas__cabeca p { margin-top: var(--space-lg); color: var(--carvao-2); }
+.duvidas__cabeca a { display: inline-block; padding-block: 0.6rem; color: var(--carvao); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.duvidas__cabeca a:hover { color: var(--areia); }
 .duvidas details { border-bottom: 1px solid var(--regua); }
 .duvidas details:first-child { border-top: 1px solid var(--carvao); }
 .duvidas summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 60px; padding-block: var(--space-sm); font: 600 var(--t-lg)/1.2 var(--f-titulo); list-style: none; cursor: pointer; }
@@ -415,12 +447,20 @@ html:not(.js) .pausa { display: none; }
 
   .chegar__caixa { grid-template: none / minmax(0, 1fr); row-gap: var(--space-xl); }
   .chegar__fatos { gap: var(--space-lg) var(--space-md); padding-top: 0; }
+  .avaliacoes__caixa { grid-template: none / minmax(0, 1fr); }
+  .avaliacoes h2 { order: 1; padding-top: var(--space-2xl); }
+  .avaliacoes__texto { order: 2; margin-top: var(--space-lg); }
+  .quadro { --corda: 3.5rem; grid-area: auto; width: 100%; max-width: 26rem; }
+  .quadro__tabua { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--space-md); padding: var(--space-lg); }
+  .quadro__nota { font-size: 5rem; }
+  .quadro__barras, .quadro__nenhuma { grid-column: 1 / -1; }
+  .estrelas { width: 7.5rem; height: 1.5rem; mask-size: 1.5rem 1.5rem; }
+  .relato:only-child { padding: var(--space-lg); }
   .mosaico--chegar { grid-area: auto; min-height: 0; grid-template-rows: 80vw; }
   .mosaico--chegar .peca--a { grid-column: 1 / 8; }
   .mosaico--chegar .peca--b { grid-column: 8 / 13; }
 
   .duvidas { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .relato { margin-top: var(--space-lg); }
 
   .reservar__caixa { grid-template: none / minmax(0, 1fr); row-gap: var(--space-xl); }
   .reservar__cabeca { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
@@ -459,6 +499,9 @@ html:not(.js) .pausa { display: none; }
   .js .recado .janela { --alto: 42svh; }
   .js .recado .poste { font-size: 4.7svh; }
 }
+@media (max-width: 36rem) {
+  .relatos { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 24rem) {
   .chegar__fatos { grid-template-columns: minmax(0, 1fr); }
   .peca > .placa { left: var(--space-xs); bottom: var(--space-xs); }
@@ -477,4 +520,6 @@ html:not(.js) .pausa { display: none; }
 
 @media (max-width: 23rem) {
   .essencial li { font-size: 1.0625rem; }
+  .quadro__nota { font-size: 4.25rem; }
+  .estrelas { width: 6.5rem; height: 1.3rem; mask-size: 1.3rem 1.3rem; }
 }
